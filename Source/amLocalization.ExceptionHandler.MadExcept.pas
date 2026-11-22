@@ -442,6 +442,14 @@ begin
     exit;
   end;
 
+  // Ignore clipboard exceptions; There's nothing we can do about them.
+  // See issue #111
+  if (ExceptIntf.ExceptType = etNormal) and (ExceptIntf.ExceptClass = 'EClipboardException') then
+  begin
+    Handled := True;
+    exit;
+  end;
+
   if (FExceptionCount > 0) and (Supports(ExceptIntf, IMESettings, ExceptionSettings)) then
   begin
     // Only enable "Send" button the first time an exception occurs. We are not interested in secondary errors.
