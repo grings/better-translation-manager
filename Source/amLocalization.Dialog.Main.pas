@@ -5192,6 +5192,11 @@ begin
       begin
         if (Prop.Translations.TryGetTranslation(TranslationLanguage, Translation)) then
         begin
+          // Ignore obsolete translations.
+          // See issue 96: Obsolete don't get updated when "resolve problem"
+          if (Translation.Status = tStatusObsolete) then
+            Exit(True);
+
           OldWarnings := Translation.Warnings;
           Translation.UpdateWarnings;
 
