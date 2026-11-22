@@ -76,6 +76,10 @@ object FormMain: TFormMain
           ToolbarName = 'BarManagetBarTranslationStatus'
         end
         item
+          Caption = 'Priority'
+          ToolbarName = 'BarManagerBarPriority'
+        end
+        item
           ToolbarName = 'BarManagetBarTranslationState'
         end
         item
@@ -202,6 +206,7 @@ object FormMain: TFormMain
       Styles.UseOddEvenStyles = bFalse
       TabOrder = 0
       OnCompare = TreeListModulesCompare
+      OnCustomDrawHeaderCell = TreeListModulesCustomDrawHeaderCell
       OnFocusedColumnChanged = TreeListModulesFocusedColumnChanged
       OnFocusedNodeChanged = TreeListModulesFocusedNodeChanged
       OnGetNodeImageIndex = TreeListModulesGetNodeImageIndex
@@ -484,7 +489,7 @@ object FormMain: TFormMain
           Visible = False
           OnGetFilterValues = GridItemsTableViewColumnPriorityGetFilterValues
           HeaderGlyphAlignmentHorz = taCenter
-          HeaderImageIndex = 93
+          HeaderImageIndex = 95
           Options.IncSearch = False
           Options.FilteringAddValueItems = False
           Options.FilteringFilteredItemsList = False
@@ -988,7 +993,7 @@ object FormMain: TFormMain
     object BarManagerBarProject: TdxBar
       Caption = 'Project'
       CaptionButtons = <>
-      DockedLeft = 168
+      DockedLeft = 184
       DockedTop = 0
       FloatLeft = 818
       FloatTop = 2
@@ -1065,7 +1070,7 @@ object FormMain: TFormMain
           Hint = 'Select available target languages'
           OnClick = BarManagerBarLanguageCaptionButtons0Click
         end>
-      DockedLeft = 390
+      DockedLeft = 422
       DockedTop = 0
       FloatLeft = 818
       FloatTop = 2
@@ -1089,7 +1094,7 @@ object FormMain: TFormMain
     object BarManagetBarTranslationStatus: TdxBar
       Caption = 'Status'
       CaptionButtons = <>
-      DockedLeft = 179
+      DockedLeft = 175
       DockedTop = 0
       FloatLeft = 818
       FloatTop = 2
@@ -1117,7 +1122,7 @@ object FormMain: TFormMain
     object BarManagetBarTranslationState: TdxBar
       Caption = 'State'
       CaptionButtons = <>
-      DockedLeft = 294
+      DockedLeft = 364
       DockedTop = 0
       FloatLeft = 818
       FloatTop = 2
@@ -1149,7 +1154,7 @@ object FormMain: TFormMain
           Hint = 'Settings'
           OnClick = BarManagerBarProofingCaptionButtons0Click
         end>
-      DockedLeft = 242
+      DockedLeft = 238
       DockedTop = 0
       FloatLeft = 824
       FloatTop = 8
@@ -1251,7 +1256,7 @@ object FormMain: TFormMain
     object BarManagerBarMachineTranslation: TdxBar
       Caption = 'Machine Translation'
       CaptionButtons = <>
-      DockedLeft = 434
+      DockedLeft = 502
       DockedTop = 0
       FloatLeft = 998
       FloatTop = 8
@@ -1391,7 +1396,7 @@ object FormMain: TFormMain
     object BarManagerBarStopList: TdxBar
       Caption = 'Stop List'
       CaptionButtons = <>
-      DockedLeft = 754
+      DockedLeft = 780
       DockedTop = 0
       FloatLeft = 998
       FloatTop = 8
@@ -1450,6 +1455,34 @@ object FormMain: TFormMain
         item
           Visible = True
           ItemName = 'ButtonSettings'
+        end>
+      OneOnRow = False
+      Row = 0
+      UseOwnFont = False
+      Visible = True
+      WholeRow = False
+    end
+    object BarManagerBarPriority: TdxBar
+      Caption = 'Priority'
+      CaptionButtons = <>
+      DockedLeft = 288
+      DockedTop = 0
+      FloatLeft = 1088
+      FloatTop = 2
+      FloatClientWidth = 0
+      FloatClientHeight = 0
+      ItemLinks = <
+        item
+          Visible = True
+          ItemName = 'BarButtonPriorityHigh'
+        end
+        item
+          Visible = True
+          ItemName = 'BarButtonPriorityNormal'
+        end
+        item
+          Visible = True
+          ItemName = 'BarButtonPriorityLow'
         end>
       OneOnRow = False
       Row = 0
@@ -1982,6 +2015,38 @@ object FormMain: TFormMain
       Action = ActionGotoNextStateObsolete
       Category = 0
     end
+    object BarButtonPriorityHigh: TdxBarButton
+      Action = ActionPriorityHigh
+      Category = 0
+      ButtonStyle = bsChecked
+    end
+    object BarButtonPriorityNormal: TdxBarButton
+      Action = ActionPriorityNormal
+      Category = 0
+      ButtonStyle = bsChecked
+    end
+    object BarButtonPriorityLow: TdxBarButton
+      Action = ActionPriorityLow
+      Category = 0
+      ButtonStyle = bsChecked
+    end
+    object BarSubItemPriority: TdxBarSubItem
+      Action = ActionPriority
+      Category = 0
+      ItemLinks = <
+        item
+          Visible = True
+          ItemName = 'BarButtonPriorityHigh'
+        end
+        item
+          Visible = True
+          ItemName = 'BarButtonPriorityNormal'
+        end
+        item
+          Visible = True
+          ItemName = 'BarButtonPriorityLow'
+        end>
+    end
   end
   object OpenDialogXLIFF: TOpenDialog
     Filter = 
@@ -1998,6 +2063,13 @@ object FormMain: TFormMain
     Images = DataModuleMain.ImageListSmall
     Left = 356
     Top = 16
+    object ActionPriority: TAction
+      Category = 'Priority'
+      Caption = 'Priority'
+      ImageIndex = 95
+      OnExecute = ActionDummyExecute
+      OnUpdate = ActionHasItemFocusedUpdate
+    end
     object ActionProofingCheck: TAction
       Category = 'Validation'
       Caption = 'Spell check'
@@ -2663,6 +2735,32 @@ object FormMain: TFormMain
       OnExecute = ActionBuildAllExecute
       OnUpdate = ActionHasProjectUpdate
     end
+    object ActionPriorityLow: TAction
+      Tag = -1
+      Category = 'Priority'
+      AutoCheck = True
+      Caption = 'Low'
+      ImageIndex = 92
+      OnExecute = ActionPrioritySetExecute
+      OnUpdate = ActionPrioritySetUpdate
+    end
+    object ActionPriorityNormal: TAction
+      Category = 'Priority'
+      AutoCheck = True
+      Caption = 'Normal'
+      ImageIndex = 93
+      OnExecute = ActionPrioritySetExecute
+      OnUpdate = ActionPrioritySetUpdate
+    end
+    object ActionPriorityHigh: TAction
+      Tag = 1
+      Category = 'Priority'
+      AutoCheck = True
+      Caption = 'High'
+      ImageIndex = 94
+      OnExecute = ActionPrioritySetExecute
+      OnUpdate = ActionPrioritySetUpdate
+    end
   end
   object OpenDialogProject: TOpenDialog
     Filter = 'Translation projects (*.xlat)|*.xlat|All files (*.*)|*.*'
@@ -2714,6 +2812,10 @@ object FormMain: TFormMain
       item
         Visible = True
         ItemName = 'BarButtonStateReject'
+      end
+      item
+        Visible = True
+        ItemName = 'BarSubItemPriority'
       end
       item
         BeginGroup = True

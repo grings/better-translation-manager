@@ -383,6 +383,15 @@ type
     ActionBuildAll: TAction;
     TreeListColumnModulePriority: TcxTreeListColumn;
     GridItemsTableViewColumnPriority: TcxGridColumn;
+    ActionPriorityLow: TAction;
+    ActionPriorityNormal: TAction;
+    ActionPriorityHigh: TAction;
+    ActionPriority: TAction;
+    BarButtonPriorityHigh: TdxBarButton;
+    BarManagerBarPriority: TdxBar;
+    BarButtonPriorityNormal: TdxBarButton;
+    BarButtonPriorityLow: TdxBarButton;
+    BarSubItemPriority: TdxBarSubItem;
     procedure FormCreate(Sender: TObject);
     procedure FormShow(Sender: TObject);
     procedure ActionProjectUpdateExecute(Sender: TObject);
@@ -565,6 +574,10 @@ type
       AViewInfo: TcxGridColumnHeaderViewInfo; var ADone: Boolean);
     procedure GridItemsTableViewCellClick(Sender: TcxCustomGridTableView; ACellViewInfo: TcxGridTableDataCellViewInfo;
       AButton: TMouseButton; AShift: TShiftState; var AHandled: Boolean);
+    procedure ActionPrioritySetExecute(Sender: TObject);
+    procedure ActionPrioritySetUpdate(Sender: TObject);
+    procedure TreeListModulesCustomDrawHeaderCell(Sender: TcxCustomTreeList; ACanvas: TcxCanvas;
+      AViewInfo: TcxTreeListHeaderCellViewInfo; var ADone: Boolean);
   private
     FProject: TLocalizerProject;
     FProjectFilename: string;
@@ -4109,6 +4122,36 @@ function TFormMain.CheckSourceFile: boolean;
 begin
   SaveCursor(crAppStart);
   Result := LocateSourceFile(False);
+end;
+
+procedure TFormMain.ActionPrioritySetUpdate(Sender: TObject);
+begin
+  TAction(Sender).Enabled := (FocusedItem <> nil) and (not FocusedItem.IsUnused);
+  TAction(Sender).Checked := (TAction(Sender).Enabled) and (FocusedItem.Priority = TAction(Sender).Tag);
+end;
+
+procedure TFormMain.ActionPrioritySetExecute(Sender: TObject);
+var
+  i: integer;
+  Item: TCustomLocalizerItem;
+begin
+  SaveCursor(crAppStart);
+  BeginUpdate;
+  try
+    for i := 0 to SelectionCount-1 do
+    begin
+      Item := Selection[i];
+
+      if (Item.IsUnused) then
+        continue;
+
+      Item.Priority := TAction(Sender).Tag;
+
+      LoadItem(Item, False);
+    end;
+  finally
+    EndUpdate;
+  end;
 end;
 
 procedure TFormMain.ActionProjectLocateSourceExecute(Sender: TObject);
@@ -8280,6 +8323,24 @@ begin
   // Default order is by module name
   if (ACompare = 0) then
     ACompare := string.Compare(ANode1.Texts[TreeListColumnModuleName.ItemIndex], ANode2.Texts[TreeListColumnModuleName.ItemIndex], [coIgnoreCase, coDigitAsNumbers], LOCALE_INVARIANT);
+end;
+
+procedure TFormMain.TreeListModulesCustomDrawHeaderCell(Sender: TcxCustomTreeList; ACanvas: TcxCanvas;
+  AViewInfo: TcxTreeListHeaderCellViewInfo; var ADone: Boolean);
+var
+  ViewInfo: TcxTreeListColumnHeaderCellViewInfo;
+begin
+  if not(AViewInfo is TcxTreeListColumnHeaderCellViewInfo ) then
+    exit;
+  ViewInfo := TcxTreeListColumnHeaderCellViewInfo(AViewInfo);
+
+  if (ViewInfo.Column = TreeListColumnModulePriority) and (ScaleValue(ViewInfo.BoundsRect.Width) < 40) then
+  begin
+    // No room for caption; Just draw glyph
+    ViewInfo.Painter.DrawScaledHeader(ACanvas, ViewInfo.BoundsRect, ViewInfo.State, ViewInfo.Neighbors, ViewInfo.Borders, ViewInfo.ScaleFactor, ViewInfo.IsLast);
+    DataModuleMain.ImageListSmall.Draw(ACanvas.Canvas, ViewInfo.BoundsRect, ImageIndexPriority, False);
+    ADone := True;
+  end;
 end;
 
 procedure TFormMain.TreeListModulesFocusedColumnChanged(

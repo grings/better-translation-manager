@@ -173,6 +173,7 @@ const
   ImageIndexCheck               = 67;
   ImageIndexFavorite            = 89;
   ImageIndexUnfavorite          = 90;
+  ImageIndexPriority            = 95;
 
 const
   NodeImageIndexStateWarning    = 0;
