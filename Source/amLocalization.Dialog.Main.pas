@@ -2169,12 +2169,15 @@ begin
     Exit;
   end;
 
-  if (Counts.TranslatedCount = 0) and (Counts.Count = Counts.ElegibleCount) and (not IsOptionalPromptSuppressed('AutoTranslate')) then
+  if (Counts.TranslatedCount = 0) and (Counts.Count = Counts.ElegibleCount) then
   begin
-    // Simple prompt with no warning or options; Make it suppressable
-    if (OptionalPrompt(TaskDialogTranslate.Title, Format(sTranslateAutoPrompt, [Counts.ElegibleCount]),
-      mtConfirmation, [mbYes, mbNo], mbYes, 'AutoTranslate') <> mrYes) then
-      Exit;
+    if (not IsOptionalPromptSuppressed('AutoTranslate')) then
+    begin
+      // Simple prompt with no warning or options; Make it suppressable
+      if (OptionalPrompt(TaskDialogTranslate.Title, Format(sTranslateAutoPrompt, [Counts.ElegibleCount]),
+        mtConfirmation, [mbYes, mbNo], mbYes, 'AutoTranslate') <> mrYes) then
+        Exit;
+    end;
 
     TranslateTranslated := False;
   end else
